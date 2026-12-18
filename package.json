@@ -1,0 +1,28 @@
+{
+  "name": "web-annotator-reference-hub",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/context-document.test.js tests/chat-tool-contracts.test.js tests/translation.test.js tests/partial-use-cases.test.js",
+    "test:live": "npm run build && node tests/live-page-smoke.mjs"
+  },
+  "dependencies": {
+    "@mlc-ai/web-llm": "0.2.89",
+    "@mozilla/readability": "0.6.0",
+    "@streamparser/json": "0.0.26",
+    "chart.js": "4.6.3",
+    "dompurify": "3.5.1",
+    "marked": "18.4.2",
+    "mermaid": "12.4.1",
+    "pptxgenjs": "4.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "overrides": {
+    "pptxgenjs": {
+      "image-size": "2.4.0"
+    }
+  }
+}

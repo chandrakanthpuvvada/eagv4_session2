@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Web Annotator &amp; Reference Hub</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="wa-popup">
+    <header class="wa-popup-header">
+      <h1 class="wa-popup-title">Reference Hub</h1>
+      <div class="wa-popup-header-actions">
+        <span class="wa-popup-count" id="wa-count">0 pages</span>
+        <button class="wa-popup-open-full" id="wa-open-full" type="button" aria-label="Open full view" title="Open full view">&#8599;</button>
+      </div>
+    </header>
+    <nav class="wa-popup-tabs" aria-label="Reference views">
+      <button type="button" data-wa-view="references" aria-label="References" title="References" aria-selected="true"><span class="wa-tab-full">References</span><span class="wa-tab-short">Refs</span></button>
+      <button type="button" data-wa-view="visits" aria-label="Visited pages" title="Visited pages" aria-selected="false"><span class="wa-tab-full">Visited pages</span><span class="wa-tab-short">Visits</span></button>
+      <button type="button" data-wa-view="ai" aria-label="AI Settings" title="AI Settings" aria-selected="false"><span class="wa-tab-full">AI Settings</span><span class="wa-tab-short">AI</span></button>
+    </nav>
+    <section id="wa-reference-view">
+      <section class="wa-popup-controls" aria-label="Filter and backup references">
+        <div class="wa-popup-filter-row">
+          <input class="wa-popup-search" id="wa-search" type="search" placeholder="Search references" aria-label="Search references">
+          <select class="wa-popup-category" id="wa-category" aria-label="Filter by category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div class="wa-popup-actions">
+          <button id="wa-screenshot" type="button">Screenshot</button>
+          <button class="wa-popup-export" id="wa-export" type="button">Export JSON</button>
+          <select class="wa-popup-mode" id="wa-import-mode" aria-label="Import behavior">
+            <option value="merge">Merge import</option>
+            <option value="overwrite">Overwrite</option>
+          </select>
+          <label class="wa-popup-import-label" for="wa-import-file">Import JSON</label>
+          <input class="wa-popup-import-input" id="wa-import-file" type="file" accept="application/json,.json">
+        </div>
+      </section>
+      <main class="wa-popup-list" id="wa-list" aria-live="polite">
+        <p class="wa-popup-empty">Loading references...</p>
+      </main>
+    </section>
+    <section id="wa-visits-view" hidden>
+      <section class="wa-popup-controls" aria-label="Filter visited pages">
+        <div class="wa-popup-filter-row">
+          <input class="wa-popup-search" id="wa-visit-search" type="search" placeholder="Search pages" aria-label="Search visited pages">
+          <select class="wa-popup-date" id="wa-visit-date" aria-label="Filter by last visit">
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="all">All tracked</option>
+          </select>
+        </div>
+        <label class="wa-popup-capture-setting">
+          <input id="wa-capture-enabled" type="checkbox" checked>
+          <span>Save page text locally for summaries</span>
+        </label>
+        <div class="wa-popup-actions">
+          <button class="wa-popup-export" id="wa-summarize-selected" type="button" disabled>Summarize selected (0)</button>
+          <button id="wa-clear-visited" type="button">Clear tracked data</button>
+        </div>
+      </section>
+      <main class="wa-popup-list" id="wa-visits-list" aria-live="polite">
+        <p class="wa-popup-empty">Loading visited pages...</p>
+      </main>
+      <section class="wa-popup-summary" id="wa-summary-panel" hidden>
+        <h2 class="wa-popup-summary-title">Selected-page summary</h2>
+        <textarea id="wa-summary-output" rows="8" readonly aria-label="Selected-page summary"></textarea>
+        <label class="wa-popup-email-account" for="wa-email-account">Draft with
+          <select id="wa-email-account">
+            <option value="personal">Personal Gmail</option>
+            <option value="work">Work Gmail</option>
+            <option value="default">Default mail app</option>
+          </select>
+        </label>
+        <details class="wa-popup-email-profiles">
+          <summary>Set Gmail account addresses</summary>
+          <label>Personal Gmail
+            <input id="wa-personal-email" type="email" autocomplete="email" placeholder="personal@example.com">
+          </label>
+          <label>Work Gmail
+            <input id="wa-work-email" type="email" autocomplete="email" placeholder="name@company.com">
+          </label>
+        </details>
+        <button id="wa-email-summary" type="button">Open email draft</button>
+        <button id="wa-back-to-visits" type="button">Back to visited pages</button>
+      </section>
+    </section>
+    <section id="wa-ai-view" hidden>
+      <div class="wa-popup-ai">
+        <label>AI provider
+          <select id="wa-llm-provider">
+            <option value="local-extractive">Local extractive (default)</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic</option>
+            <option value="google">Google Gemini</option>
+            <option value="custom">Custom OpenAI-compatible</option>
+            <option value="webllm">WebLLM on-device</option>
+          </select>
+        </label>
+        <div id="wa-cloud-settings" hidden>
+          <label>Model
+            <input id="wa-llm-model" type="text" maxlength="100" placeholder="Provider model ID" autocomplete="off" spellcheck="false">
+          </label>
+          <div id="wa-custom-endpoint-settings" hidden>
+            <label>OpenAI-compatible base URL
+              <input id="wa-llm-base-url" type="password" maxlength="500" placeholder="Enter the provider base URL" autocomplete="off" inputmode="url" spellcheck="false">
+            </label>
+            <p class="wa-popup-ai-hint">HTTPS is required, except HTTP on localhost or loopback.</p>
+          </div>
+          <label>API key (session only; optional for local servers)
+            <input id="wa-llm-key" type="password" maxlength="500" autocomplete="new-password" spellcheck="false">
+          </label>
+          <div class="wa-popup-ai-actions">
+            <button type="button" id="wa-save-llm-key">Save settings</button>
+            <button type="button" id="wa-clear-llm-key">Forget key</button>
+            <button type="button" id="wa-test-llm">Test provider</button>
+          </div>
+        </div>
+        <div id="wa-local-settings" hidden>
+          <label>Local model
+            <select id="wa-local-model">
+              <option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">Qwen 2.5 0.5B (about 1 GB)</option>
+              <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B (about 900 MB)</option>
+              <option value="Qwen3-0.6B-q4f16_1-MLC">Qwen 3 0.6B (about 1.4 GB)</option>
+              <option value="Qwen3-1.7B-q4f16_1-MLC">Qwen 3 1.7B (about 2 GB)</option>
+              <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B (about 2.3 GB)</option>
+            </select>
+          </label>
+          <button type="button" id="wa-test-local-llm">Load and test local model</button>
+        </div>
+        <p class="wa-popup-ai-status" id="wa-llm-status" role="status" aria-live="polite"></p>
+        <details class="wa-popup-ai-privacy">
+          <summary>Privacy &amp; data</summary>
+          <p>Cloud providers and custom endpoints receive only text submitted for an AI action. API keys stay in session storage and are cleared when the browser closes. WebLLM runs on-device; model files download from Hugging Face and are cached locally.</p>
+        </details>
+      </div>
+    </section>
+    <div class="wa-popup-status" id="wa-status" role="status" aria-live="polite"></div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
